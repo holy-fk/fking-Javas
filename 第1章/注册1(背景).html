@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>用户注册</title>
+  <style>
+    /* 全局样式重置 */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft Yahei", sans-serif;
+    }
+
+    /* 背景样式：渐变+背景图 */
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%),
+                  url('https://images.unsplash.com/photo-1557683316-973673baf926?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+      background-blend-mode: overlay;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    /* 注册卡片容器 */
+    .register-card {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(10px);
+      width: 100%;
+      max-width: 500px;
+    }
+
+    /* 标题样式 */
+    .register-card h2 {
+      text-align: center;
+      color: #333;
+      font-size: 28px;
+      margin-bottom: 30px;
+      position: relative;
+    }
+
+    .register-card h2::after {
+      content: '';
+      width: 60px;
+      height: 3px;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      display: block;
+      margin: 10px auto 0;
+      border-radius: 3px;
+    }
+
+    /* 表格样式 */
+    .register-card table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 15px;
+    }
+
+    .register-card td {
+      padding: 10px 5px;
+    }
+
+    .register-card td:first-child {
+      color: #555;
+      font-weight: 500;
+      width: 35%;
+    }
+
+    /* 输入框美化 */
+    .register-card input[type="text"],
+    .register-card input[type="password"],
+    .register-card select {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      background: #f9f9f9;
+    }
+
+    .register-card input[type="text"]:focus,
+    .register-card input[type="password"]:focus,
+    .register-card select:focus {
+      outline: none;
+      border-color: #667eea;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+    }
+
+    /* 文件选择框 */
+    .register-card input[type="file"] {
+      padding: 8px;
+      border-radius: 8px;
+      background: #f0f0f0;
+      cursor: pointer;
+    }
+
+    /* 预览图 */
+    #preview {
+      margin-top: 10px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    /* 注册按钮 */
+    .register-card input[type="button"] {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .register-card input[type="button"]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5);
+    }
+  </style>
+</head>
+<body>
+  <div class="register-card">
+    <h2>用户注册</h2>
+    <form action="#">
+      <table>
+        <tr>
+          <td>请输入用户名</td>
+          <td><input type="text" placeholder="请输入您的用户名"></td>
+        </tr>
+        <tr>
+          <td>请输入密码</td>
+          <td><input type="password" placeholder="请输入密码"></td>
+        </tr>
+        <tr>
+          <td>请再次输入密码</td>
+          <td><input type="password" placeholder="请再次输入密码"></td>
+        </tr>
+        <tr>
+          <td>请选择性别</td>
+          <td>
+            <select>
+              <option value="m">男</option>
+              <option value="f">女</option>
+            </select>
+          </td>
+        </tr>
+        <tr>
+          <td>爱好</td>
+          <td><input type="text" placeholder="请输入您的爱好"></td>
+        </tr>
+        <tr>
+          <td>照片</td>
+          <td>
+            <input type="file" id="photo" accept="image/*">
+            <img id="preview" src="#" alt="预览图" style="max-width: 200px; max-height: 200px;">
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2"><input type="button" value="注册"></td>
+        </tr>
+      </table>
+    </form>
+
+    <script>
+      const photoInput = document.getElementById('photo');
+      const previewImg = document.getElementById('preview');
+
+      photoInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            previewImg.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+    </script>
+  </div>
+</body>
+</html>

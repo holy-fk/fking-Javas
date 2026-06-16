@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navigator 教学演示 | JavaScript 课堂</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(180deg, #f5f7ff 0%, #e2ebff 100%);
+            color: #102a43;
+        }
+        .page {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 32px 20px 60px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        header h1 {
+            margin: 0;
+            font-size: clamp(2rem, 3vw, 3rem);
+            letter-spacing: -0.05em;
+        }
+        header p {
+            margin: 14px auto 0;
+            max-width: 760px;
+            color: #475569;
+            line-height: 1.75;
+        }
+        .panel {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 24px 60px rgba(16, 42, 67, 0.12);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            overflow: hidden;
+        }
+        .panel-section {
+            padding: 28px 32px;
+        }
+        .panel-section + .panel-section {
+            border-top: 1px solid rgba(148, 163, 184, 0.12);
+        }
+        .panel-section h2 {
+            margin-top: 0;
+            font-size: 1.5rem;
+            color: #0f172a;
+        }
+        .panel-section p {
+            color: #475569;
+            line-height: 1.8;
+        }
+        .code-block {
+            background: #eef2ff;
+            border-radius: 16px;
+            padding: 18px;
+            overflow-x: auto;
+            font-family: Consolas, 'Courier New', monospace;
+            margin: 18px 0;
+            color: #0f172a;
+        }
+        .code-block code {
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 18px;
+            margin-top: 20px;
+        }
+        .info-card {
+            padding: 18px 20px;
+            border-radius: 20px;
+            background: #f8fafc;
+            border: 1px solid rgba(148, 163, 184, 0.16);
+        }
+        .info-card strong {
+            display: block;
+            margin-bottom: 12px;
+            color: #102a43;
+        }
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        button {
+            border: none;
+            border-radius: 16px;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 28px rgba(37, 99, 235, 0.18);
+        }
+        .warning {
+            padding: 18px;
+            border-radius: 18px;
+            background: #fff4e5;
+            border: 1px solid #f5c196;
+            color: #92400e;
+            margin-top: 20px;
+        }
+        @media (max-width: 640px) {
+            .page {
+                padding: 24px 16px 40px;
+            }
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <h1>Navigator 对象课堂演示</h1>
+            <p>本页面展示 JavaScript 中 <code>navigator</code> 对象的常用属性和兼容性检测方法，适合作为课堂示例和练习内容。</p>
+        </header>
+
+        <div class="panel">
+            <section class="panel-section">
+                <h2>什么是 navigator？</h2>
+                <p><code>navigator</code> 是浏览器提供的全局对象之一，用于访问客户端浏览器的信息，例如用户代理、语言、平台、是否在线、cookie 支持等。</p>
+                <div class="code-block"><code>console.log(navigator);
+console.log(navigator.userAgent);
+console.log(navigator.language);
+console.log(navigator.platform);</code></div>
+            </section>
+
+            <section class="panel-section">
+                <h2>课堂实例：显示浏览器信息</h2>
+                <p>点击下面按钮可以查看当前浏览器设备信息，并判断是否为旧版 Internet Explorer。</p>
+                <div class="button-row">
+                    <button id="showInfoBtn">显示浏览器信息</button>
+                    <button id="checkBrowserBtn">检查浏览器兼容性</button>
+                </div>
+                <div class="info-grid" id="browserInfo">
+                    <div class="info-card"><strong>浏览器类型</strong><span id="infoAppName">-</span></div>
+                    <div class="info-card"><strong>用户代理</strong><span id="infoUserAgent">-</span></div>
+                    <div class="info-card"><strong>语言</strong><span id="infoLanguage">-</span></div>
+                    <div class="info-card"><strong>平台</strong><span id="infoPlatform">-</span></div>
+                </div>
+                <div class="warning" id="supportWarning" style="display:none;"></div>
+            </section>
+
+            <section class="panel-section">
+                <h2>课程内容说明</h2>
+                <ul>
+                    <li>使用 <code>navigator.userAgent</code> 分析浏览器类型。</li>
+                    <li>使用 <code>navigator.language</code> 获取用户语言偏好。</li>
+                    <li>使用 <code>navigator.onLine</code> 检测网络状态。</li>
+                    <li>使用 <code>navigator.cookieEnabled</code> 检查 cookie 是否可用。</li>
+                </ul>
+                <div class="code-block"><code>if (navigator.userAgent.indexOf('MSIE') !== -1 || navigator.userAgent.indexOf('Trident/') !== -1) {
+  alert('您的浏览器版本过旧，请升级到最新版本。');
+}</code></div>
+            </section>
+
+            <section class="panel-section">
+                <h2>更多 navigator 属性</h2>
+                <div class="info-grid">
+                    <div class="info-card"><strong>是否在线</strong><span id="infoOnline">-</span></div>
+                    <div class="info-card"><strong>是否支持 Cookie</strong><span id="infoCookie">-</span></div>
+                    <div class="info-card"><strong>是否支持 Java</strong><span id="infoJava">-</span></div>
+                    <div class="info-card"><strong>是否为移动设备</strong><span id="infoMobile">-</span></div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        const showInfoBtn = document.getElementById('showInfoBtn');
+        const checkBrowserBtn = document.getElementById('checkBrowserBtn');
+        const infoAppName = document.getElementById('infoAppName');
+        const infoUserAgent = document.getElementById('infoUserAgent');
+        const infoLanguage = document.getElementById('infoLanguage');
+        const infoPlatform = document.getElementById('infoPlatform');
+        const infoOnline = document.getElementById('infoOnline');
+        const infoCookie = document.getElementById('infoCookie');
+        const infoJava = document.getElementById('infoJava');
+        const infoMobile = document.getElementById('infoMobile');
+        const supportWarning = document.getElementById('supportWarning');
+
+        function isOldIE() {
+            const ua = navigator.userAgent;
+            return ua.indexOf('MSIE') !== -1 || ua.indexOf('Trident/') !== -1;
+        }
+
+        function isMobileDevice() {
+            return /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        }
+
+        function updateInfo() {
+            infoAppName.textContent = navigator.appName || '未知';
+            infoUserAgent.textContent = navigator.userAgent || '未知';
+            infoLanguage.textContent = navigator.language || '未知';
+            infoPlatform.textContent = navigator.platform || '未知';
+            infoOnline.textContent = navigator.onLine ? '在线' : '离线';
+            infoCookie.textContent = navigator.cookieEnabled ? '支持' : '不支持';
+            infoJava.textContent = navigator.javaEnabled ? '支持' : '不支持';
+            infoMobile.textContent = isMobileDevice() ? '是' : '否';
+        }
+
+        function checkCompatibility() {
+            if (isOldIE()) {
+                supportWarning.style.display = 'block';
+                supportWarning.textContent = '检测到 Internet Explorer 或旧版浏览器，请升级到最新的 Chrome、Edge、Firefox 或 Safari。';
+            } else {
+                supportWarning.style.display = 'block';
+                supportWarning.style.background = '#e6fffa';
+                supportWarning.style.borderColor = '#6ee7b7';
+                supportWarning.style.color = '#047857';
+                supportWarning.textContent = '当前浏览器兼容良好，适合继续学习 JavaScript 课堂内容。';
+            }
+        }
+
+        showInfoBtn.addEventListener('click', updateInfo);
+        checkBrowserBtn.addEventListener('click', function() {
+            updateInfo();
+            checkCompatibility();
+        });
+
+        // 页面加载时自动显示基础信息
+        updateInfo();
+    </script>
+</body>
+</html>

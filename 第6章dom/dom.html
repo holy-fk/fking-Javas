@@ -1,0 +1,110 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+
+        .d{
+            width: 100px;
+            height: 100px;
+            background-color: red;
+        }
+        .e{
+           border-radius: 50%;
+        }
+        .f{
+            background-color: green;
+        }
+
+        @keyframes smallToBig {
+            0%{
+                width: 100px;
+                height: 100px;
+                line-height: 100px;
+                /* change to 大. slowly */
+
+            }
+            50%{
+                width: 150px;
+                height: 150px;
+                line-height: 150px;
+            }
+            100%{
+                width: 200px;
+                height: 200px;
+                line-height: 200px;
+            }
+        }
+
+        @keyframes bigToSmall {
+            0%{
+                width: 200px;
+                height: 200px;
+                line-height: 200px;
+            }
+            50%{
+                width: 150px;
+                height: 150px;
+                line-height: 150px;
+            }
+            100%{
+                width: 100px;
+                height: 100px;
+                line-height: 100px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+     <div id="a" class="d e"></div>
+    <div id="b" class="d f"></div>
+    <div id="c" class="d e"></div>
+    <script>
+        /**
+         *
+         * html 内容使用对象方式访问
+         * 1. window
+         * 2. document
+         * 3. getElementById
+         * 4. getElementsByClassName
+         */
+        // get a element by id
+        var a = document.getElementById('a');
+        // onclick + innerHtml if 大 change to 小 else change to 大
+        a.onclick = function(){
+            if(a.innerHTML === "大"){
+                a.innerHTML = "小";
+                // rewrite the style of a element
+                // a.style.width = "100px";
+                // a.style.height = "100px";
+                // // lineHeight
+                a.style.lineHeight = "100px";
+                a.style.textAlign = "center";
+                a.style.color = "white";
+                // animation small to big once(only once)
+                a.style.animation = "smallToBig 1s linear";
+
+
+            }else{
+                a.innerHTML = "大";
+                a.style.lineHeight = "100px";
+                a.style.textAlign = "center";
+                a.style.color = "white";
+                a.style.animation = "bigToSmall 1s linear";
+            }
+        }
+
+        let b = document.getElementById('b');
+        b.onclick = function(){
+            if (b.style.backgroundColor === "green") {
+                b.style.backgroundColor = "red";
+            } else {
+                b.style.backgroundColor = "green";
+            }
+        }
+    </script>
+
+</body>
+</html>

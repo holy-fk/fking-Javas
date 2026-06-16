@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!-- （1）具有规则的表达式，能够匹配多种情况
+     （2）功能：匹配
+     /规则/flag
+     flag:i ignore
+     g global -->
+     const reg = /hello/;
+     const str = 'hello world';
+     console.log(reg.test(str)); // true
+        console.log(str.match(reg)); // ['hello']
+</body>
+</html>

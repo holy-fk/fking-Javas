@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>用户注册</title>
+</head>
+<body>
+  <h2>用户注册</h2>
+  <form action="#">
+    <table>
+      <tr>
+        <td>请输入用户名</td>
+        <td><input type="text"></td>
+      </tr>
+      <tr>
+        <td>请输入密码</td>
+        <td><input type="password"></td>
+      </tr>
+      <tr>
+        <td>请再次输入密码</td>
+        <td><input type="password"></td>
+      </tr>
+      <tr>
+        <td>请选择性别</td>
+        <td>
+          <select>
+            <option value="m">男</option>
+            <option value="f">女</option>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td>爱好</td>
+        <td><input type="text"></td>
+      </tr>
+      <tr>
+        <td>照片</td>
+        <td>
+          <input type="file" id="photo" accept="image/*">
+          <img id="preview" src="#" alt="预览图" style="max-width: 200px; max-height: 200px;">
+        </td>
+      </tr>
+      <tr>
+        <td colspan="2"><input type="button" value="注册"></td>
+      </tr>
+    </table>
+  </form>
+
+  <script>
+    const photoInput = document.getElementById('photo');
+    const previewImg = document.getElementById('preview');
+
+    photoInput.addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          previewImg.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+  </script>
+</body>
+</html>

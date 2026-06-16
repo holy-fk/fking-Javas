@@ -1,0 +1,103 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        .box {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 20px;
+        }
+        .small {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            overflow: hidden;
+            cursor: crosshair;
+            flex-shrink: 0;
+        }
+        .small-image {
+            width: 100%;
+            height: 100%;
+        }
+        .slide {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background-color: rgba(63, 19, 237, 0.35);
+            border: 1.5px solid #503ed1;
+            pointer-events: none;
+            visibility: hidden;
+            box-sizing: border-box;
+            border-radius: 50%;
+            z-index: 10;
+        }
+        .big {
+            width: 300px;
+            height: 300px;
+            overflow: hidden;
+            visibility: hidden;
+            flex-shrink: 0;
+            border-radius: 50%;
+        }
+        .big-image {
+            position: relative;
+            width: 600px;
+            height: 600px;
+        }
+    </style>
+</head>
+<body>
+    <h1 style="text-align: center">图片放大</h1>
+    <div class="box">
+        <div class="small" id="small">
+            <div class="slide"></div>
+            <img src="./photo.png" alt="小图" class="small-image" id="small-image"/>
+        </div>
+        <div class="big" id="big">
+            <img src="./photo.png" alt="大图" class="big-image" id="big-image"/>
+        </div>
+    </div>
+    <script>
+        const small = document.getElementById('small');
+        const bigBox = document.getElementById('big');
+        const bigImage = document.getElementById('big-image');
+        const slide = document.querySelector('.slide');
+
+        small.addEventListener('mousemove', (e) => {
+            const THUMB = small.offsetWidth;
+            const LENS  = slide.offsetWidth;
+            const PANEL = bigBox.offsetWidth;
+            const BIG   = bigImage.offsetWidth;
+
+            const rect = small.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            const slideX = Math.max(0, Math.min(x - LENS / 2, THUMB - LENS));
+            const slideY = Math.max(0, Math.min(y - LENS / 2, THUMB - LENS));
+
+            slide.style.left = `${slideX}px`;
+            slide.style.top  = `${slideY}px`;
+
+            const ratioX = slideX / (THUMB - LENS);
+            const ratioY = slideY / (THUMB - LENS);
+
+            bigImage.style.left = `-${ratioX * (BIG - PANEL)}px`;
+            bigImage.style.top  = `-${ratioY * (BIG - PANEL)}px`;
+        });
+
+        small.addEventListener('mouseenter', () => {
+            slide.style.visibility = 'visible';
+            bigBox.style.visibility = 'visible';
+        });
+
+        small.addEventListener('mouseleave', () => {
+            slide.style.visibility = 'hidden';
+            bigBox.style.visibility = 'hidden';
+        });
+    </script>
+</body>
+</html>

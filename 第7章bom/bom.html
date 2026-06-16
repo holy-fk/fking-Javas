@@ -1,0 +1,43 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        // window
+        // document
+        // location
+        // navigator
+        // history
+        // screen
+        // alert
+        // confirm
+        // prompt
+        // setTimeout
+        // setInterval
+        // clearTimeout
+        // clearInterval
+        // 这些都是浏览器提供的全局对象和函数，可以在任何地方直接使用。
+        // 例如：
+        console.log(window.innerWidth); // 获取窗口的宽度
+        console.log(document.title); // 获取文档的标题
+        console.log(location.href); // 获取当前页面的完整 URL
+        console.log(navigator.userAgent); // 获取浏览器的用户代理字符串
+        console.log(history.length); // 获取历史记录的长度
+        console.log(screen.width); // 获取屏幕的宽度
+        alert("Hello, World!"); // 弹出一个警告框
+        confirm("Are you sure?"); // 弹出一个确认框
+        prompt("Please enter your name:"); // 弹出一个输入框
+        setTimeout(function() {
+            console.log("This message will be displayed after 2 seconds.");
+        }, 2000); // 在2秒后执行一个函数
+        var intervalId = setInterval(function() {
+            console.log("This message will be displayed every 2 seconds.");
+        }, 2000); // 每2秒执行一个函数
+        clearTimeout(timeoutId); // 取消一个定时器
+        clearInterval(intervalId); // 取消一个定时器
+    </script>
+</body>
+</html>

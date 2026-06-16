@@ -1,0 +1,145 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        let arr1 = [{
+            name: "zhangsan",
+            age: 20,
+            score: 80
+        },
+       {
+            name: "wanger",
+            age: 28,
+            score: 68
+        },{
+            name: "ahaoliu",
+            age: 19,
+            score: 76
+        },{
+            name: "kil",
+            age: 27,
+            score: 99
+        },{
+            name: "kaas",
+            age: 22,
+            score: 74
+        },
+        {
+            name: "mmm",
+            age: 20,
+            score: 80
+        },
+        {
+            name: "nnn",
+            age: 28,
+            score: 68
+        },
+        {
+            name: "ooo",
+            age: 19,
+            score: 76
+        },
+        {
+            name: "ppp",
+            age: 27,
+            score: 99
+        },
+        {
+            name: "qqq",
+            age: 22,
+            score: 74
+        }
+    ];
+
+
+    console.log(arr1.pop(), arr1)
+    console.log(arr1.shift(), arr1)
+    console.log(arr1.unshift(), arr1)
+    let el1 = arr1.shift();
+    arr1.push(el1);
+    console.log(arr1.shift(), arr1)
+
+    arr1.splice(2, 0, {
+        name: "lisi",
+        age: 23,
+        score: 75
+    });
+    console.log(arr1)
+
+    arr1.sort((a, b) => {
+        return a.score - b.score
+    })
+    console.log(arr1)
+
+   let arr2 = arr1.map((item, index) => {
+        return [item.name, item]
+    })
+
+
+    console.log(arr2)
+
+    let totalScore = arr1.reduce((prev, current, index) => {
+        prev += current.score;
+        return prev;
+    }, 0);
+    console.log(totalScore)
+    // find, some , findIndex
+    let result = arr1.find((item, index) => {
+        return item.score > 80
+    })
+
+    console.log(result)
+
+    let arr4 = arr1.filter((item, index) => {
+        return item.score > 80
+    })
+    console.log(arr4)
+
+    let result2 = arr1.findIndex((item, index) => {
+        return item.score > 80
+    })
+
+    console.log(result2)
+    let result3 = arr1.some((item, index) => {
+        return item.score > 80
+    })
+
+    console.log(result3)
+
+    const str01 = "this is is a test test is a test";
+    const strArr02 = str01.split(" ");
+    console.log(strArr02);
+    // use map
+    const strArr03  = strArr02.map((item, index) => {
+        let object = {};
+        object[item] = 1;
+        return object
+    }).reduce((prev, current, index) => {
+        // count each word
+        // for (let key in current) {
+        //     if (prev[key]) {
+        //         prev[key] += 1;
+        //     } else {
+        //         prev[key] = 1;
+        //     }
+        // }
+        // return prev
+
+        // use Object keys
+        let key = Object.keys(current)[0];
+        if (prev[key]) {
+            prev[key] += 1;
+        } else {
+            prev[key] = 1;
+        }
+        return prev
+    }, {})
+    console.log(strArr03)
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Window 对象课堂 | JavaScript 课堂</title>
+    <style>
+        body { margin:0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f3f6ff; color:#0f172a; }
+        .container { max-width:1000px; margin:28px auto; padding:20px; }
+        header { text-align:center; margin-bottom:18px; }
+        header h1{ margin:0; font-size:2.2rem }
+        .card{ background:white; border-radius:14px; box-shadow:0 20px 40px rgba(16,42,67,0.08); padding:18px; margin-bottom:16px }
+        .grid{ display:grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap:12px }
+        .code { background:#eef2ff; padding:12px; border-radius:8px; font-family: Consolas, 'Courier New', monospace; white-space:pre-wrap }
+        .btn{ display:inline-block; padding:10px 14px; border-radius:10px; background:linear-gradient(135deg,#2563eb,#7c3aed); color:white; border:none; cursor:pointer; font-weight:700 }
+        .output { background:#f8fafc; padding:12px; border-radius:8px; min-height:44px }
+        .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Window 对象课堂演示</h1>
+            <p style="color:#475569; max-width:720px; margin:8px auto 0;">演示常用的 <code>window</code> 属性与方法，供课堂实验与练习使用。点击按钮观察行为和输出。</p>
+        </header>
+
+        <section class="card">
+            <h2>窗口尺寸与事件</h2>
+            <div class="row">
+                <button class="btn" id="btnSize">显示窗口宽高</button>
+                <button class="btn" id="btnListen">切换 resize 监听</button>
+            </div>
+            <div style="margin-top:12px" class="grid">
+                <div>
+                    <strong>输出</strong>
+                    <div id="outSize" class="output">-</div>
+                </div>
+                <div>
+                    <strong>说明</strong>
+                    <div class="code">console.log(window.innerWidth);
+console.log(window.innerHeight);
+window.addEventListener('resize', ...)</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>位置（location）与历史（history）</h2>
+            <div class="row">
+                <button class="btn" id="btnLocation">显示 location</button>
+                <button class="btn" id="btnHistory">显示 history.length</button>
+                <button class="btn" id="btnGoBack">模拟 history.back()</button>
+            </div>
+            <div style="margin-top:12px" class="grid">
+                <div>
+                    <strong>输出</strong>
+                    <div id="outLocation" class="output">-</div>
+                </div>
+                <div>
+                    <strong>代码示例</strong>
+                    <div class="code">console.log(window.location.href);
+window.history.length
+window.history.back()</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>打开新窗口 / 弹窗与滚动</h2>
+            <div class="row">
+                <button class="btn" id="btnOpen">打开示例页面（新标签）</button>
+                <button class="btn" id="btnAlert">演示 alert/confirm/prompt</button>
+                <button class="btn" id="btnScroll">滚动到页面底部</button>
+            </div>
+            <div style="margin-top:12px" class="grid">
+                <div>
+                    <strong>输出</strong>
+                    <div id="outOpen" class="output">-</div>
+                </div>
+                <div>
+                    <strong>代码示例</strong>
+                    <div class="code">const w = window.open('about:blank')
+w.document.write('Hello')
+window.scrollTo(0, document.body.scrollHeight)</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>练习与注意事项</h2>
+            <ul>
+                <li>某些方法（如 <code>window.open</code>）可能被浏览器弹窗拦截，课堂演示时请允许弹窗。</li>
+                <li>谨慎使用 <code>window.close()</code>：通常只能关闭由脚本打开的窗口。</li>
+                <li>使用 <code>history.pushState</code> 可改变地址而不刷新。</li>
+            </ul>
+        </section>
+    </div>
+
+    <script>
+        const outSize = document.getElementById('outSize');
+        const outLocation = document.getElementById('outLocation');
+        const outOpen = document.getElementById('outOpen');
+
+        document.getElementById('btnSize').addEventListener('click', ()=>{
+            outSize.textContent = `innerWidth: ${window.innerWidth} \ninnerHeight: ${window.innerHeight}`;
+        });
+
+        let resizeOn = false;
+        let resizeHandler = ()=>{
+            outSize.textContent = `resized -> ${window.innerWidth} x ${window.innerHeight}`;
+        };
+        document.getElementById('btnListen').addEventListener('click', ()=>{
+            resizeOn = !resizeOn;
+            if(resizeOn){
+                window.addEventListener('resize', resizeHandler);
+                outSize.textContent = 'resize 监听已开启，调整窗口查看变化';
+            } else {
+                window.removeEventListener('resize', resizeHandler);
+                outSize.textContent = 'resize 监听已关闭';
+            }
+        });
+
+        document.getElementById('btnLocation').addEventListener('click', ()=>{
+            outLocation.textContent = `href: ${window.location.href} \nprotocol: ${window.location.protocol} \nhost: ${window.location.host}`;
+        });
+
+        document.getElementById('btnHistory').addEventListener('click', ()=>{
+            outLocation.textContent = `history.length: ${window.history.length}`;
+        });
+
+        document.getElementById('btnGoBack').addEventListener('click', ()=>{
+            outLocation.textContent = '调用 history.back() —— 若页面有历史记录会后退';
+            try{ window.history.back(); } catch(e){ console.warn(e); }
+        });
+
+        document.getElementById('btnOpen').addEventListener('click', ()=>{
+            const w = window.open('https://example.com','_blank');
+            if(!w){ outOpen.textContent = '弹窗可能被拦截，请允许弹窗。'; return; }
+            outOpen.textContent = '已尝试打开新窗口（或标签）';
+        });
+
+        document.getElementById('btnAlert').addEventListener('click', ()=>{
+            alert('这是一个 alert 弹窗示例。');
+            const ok = confirm('这是 confirm 示例，点击确定或取消');
+            const name = prompt('这是 prompt 示例，请输入你的名字：', '学生');
+            outOpen.textContent = `confirm 返回: ${ok}；prompt 输入: ${name}`;
+        });
+
+        document.getElementById('btnScroll').addEventListener('click', ()=>{
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        });
+
+        // 页面加载时输出基础信息
+        (function(){
+            console.log('navigator.platform=', navigator.platform);
+            console.log('navigator.userAgent=', navigator.userAgent);
+        })();
+    </script>
+</body>
+</html>
+

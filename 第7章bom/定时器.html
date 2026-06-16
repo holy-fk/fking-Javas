@@ -1,0 +1,172 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>计时器 | BOM 定时器</title>
+    <style>
+        body { margin:0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:#eef2ff; color:#111827; }
+        .page { max-width:900px; margin:0 auto; padding:24px; }
+        header { text-align:center; margin-bottom:24px; }
+        header h1 { margin:0; font-size:2.4rem; }
+        header p { margin:12px auto 0; max-width:680px; color:#475569; line-height:1.6; }
+        .card { background:#ffffff; border-radius:18px; box-shadow:0 12px 30px rgba(15,23,42,0.08); padding:22px; margin-bottom:18px; }
+        .card h2 { margin-top:0; }
+        .row { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
+        .timer-input { width:120px; border:1px solid #cbd5e1; border-radius:999px; padding:10px 14px; outline:none; }
+        .btn { border:0; border-radius:999px; padding:12px 18px; color:#fff; background:#2563eb; cursor:pointer; transition:transform .15s ease, background .2s ease; }
+        .btn:hover { transform:translateY(-1px); background:#1d4ed8; }
+        .btn.secondary { background:#64748b; }
+        .output { min-height:48px; padding:14px 16px; background:#f8fafc; border:1px solid #d1d5db; border-radius:12px; color:#111827; white-space:pre-wrap; }
+        .output.clock { font-size:2.7rem; font-weight:700; text-align:center; background:#e0efff; padding:24px 16px; }
+        code { background:#e2e8f0; padding:2px 6px; border-radius:6px; }
+        ul { padding-left:1.25rem; }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <h1>计时器</h1>
+            <p>本页演示 <code>setTimeout</code> 和 <code>setInterval</code> 的用法,并展示如何使用 <code>clearTimeout</code> 和 <code>clearInterval</code> 取消计时器.</p>
+        </header>
+
+        <section class="card">
+            <h2>北京时间实时时钟</h2>
+            <p>下面的时钟会每秒更新,显示北京时区的当前年月日,时分秒.</p>
+            <div id="beijingTime" class="output clock">正在加载北京时间...</div>
+        </section>
+
+        <section class="card">
+            <h2>延时执行 (setTimeout)</h2>
+            <p>延时执行会在指定的毫秒数后只运行一次回调函数.</p>
+            <div class="row">
+                <input type="number" id="timerDuration" class="timer-input" min="1" placeholder="输入秒数" />
+                <button class="btn" id="startTimeout">启动定时器</button>
+                <button class="btn secondary" id="cancelTimeout">取消定时器</button>
+            </div>
+            <div id="timeoutResult" class="output">还没有执行任何延时操作.</div>
+        </section>
+
+        <section class="card">
+            <h2>周期执行 (setInterval)</h2>
+            <p>周期执行会按指定时间间隔重复运行回调函数,直到调用 <code>clearInterval</code>.</p>
+            <div class="row">
+                <button class="btn" id="startInterval">开始 1 秒周期计时</button>
+                <button class="btn secondary" id="stopInterval">停止周期计时</button>
+            </div>
+            <div id="intervalResult" class="output">周期计时尚未开始.</div>
+        </section>
+
+        <section class="card">
+            <h2>说明</h2>
+            <ul>
+                <li><code>setTimeout(fn, time)</code>:延时执行一次,time 单位为毫秒.</li>
+                <li><code>setInterval(fn, time)</code>:每隔 time 毫秒执行一次.</li>
+                <li><code>clearTimeout(timeoutId)</code>:取消延时执行.</li>
+                <li><code>clearInterval(intervalId)</code>:取消周期执行.</li>
+            </ul>
+        </section>
+    </div>
+
+    <script>
+        let timeoutId = null;
+        let intervalId = null;
+        let intervalCount = 0;
+
+        const timeoutResult = document.getElementById('timeoutResult');
+        const intervalResult = document.getElementById('intervalResult');
+        const beijingTime = document.getElementById('beijingTime');
+        const timerDurationInput = document.getElementById('timerDuration');
+
+        function updateBeijingTime() {
+            const now = new Date();
+            const beijing = now.toLocaleString('zh-CN', {
+                timeZone: 'Asia/Shanghai',
+                hour12: false,
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            beijingTime.textContent = `北京时间: ${beijing}`;
+        }
+
+        function playBeep() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                const audioCtx = new AudioContext();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(880, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + 0.25);
+                oscillator.onended = () => audioCtx.close();
+            } catch (error) {
+                console.warn('AudioContext not available', error);
+            }
+        }
+
+        updateBeijingTime();
+        setInterval(updateBeijingTime, 1000);
+
+        document.getElementById('startTimeout').addEventListener('click', () => {
+            if (timeoutId !== null) {
+                timeoutResult.textContent = '已经启动了一个延时器, 先取消旧的再启动新的.';
+                return;
+            }
+            const duration = Math.max(1, parseInt(timerDurationInput.value, 10) || 2);
+            timeoutResult.textContent = `定时器已设置 ${duration} 秒后执行...`;
+            timeoutId = setTimeout(() => {
+                timeoutResult.textContent = `定时器已完成, ${duration} 秒已到.`;
+                playBeep();
+                timeoutId = null;
+            }, duration * 1000);
+        });
+
+        document.getElementById('cancelTimeout').addEventListener('click', () => {
+            if (timeoutId !== null) {
+                clearTimeout(timeoutId);
+                timeoutId = null;
+                timeoutResult.textContent = '已取消延时器.';
+            } else {
+                timeoutResult.textContent = '当前没有正在运行的延时器.';
+            }
+        });
+
+        document.getElementById('startInterval').addEventListener('click', () => {
+            if (intervalId !== null) {
+                intervalResult.textContent = '周期计时已经在运行.';
+                return;
+            }
+            intervalCount = 0;
+            intervalResult.textContent = '每秒开始计数...';
+            intervalId = setInterval(() => {
+                intervalCount += 1;
+                intervalResult.textContent = `这是一个周期定时器,第 ${intervalCount} 次执行.`;
+                if (intervalCount >= 5) {
+                    clearInterval(intervalId);
+                    intervalId = null;
+                    intervalResult.textContent = '周期计时已完成 5 次, 并已取消.';
+                }
+            }, 1000);
+        });
+
+        document.getElementById('stopInterval').addEventListener('click', () => {
+            if (intervalId !== null) {
+                clearInterval(intervalId);
+                intervalId = null;
+                intervalResult.textContent = `周期计时已手动停止, 已执行 ${intervalCount} 次.`;
+            } else {
+                intervalResult.textContent = '当前没有正在运行的周期计时.';
+            }
+        });
+    </script>
+</body>
+</html>
+

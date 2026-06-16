@@ -1,0 +1,754 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>年历专业版</title>
+    <style>
+        :root {
+            --bg: #f7f9fc;
+            --surface: #ffffff;
+            --surface-2: #f1f5f9;
+            --border: #d7e0ea;
+            --text: #112b3c;
+            --muted: #4f6d7a;
+            --accent: #1b98e0;
+            --accent-strong: #0f5fa8;
+            --holiday: #f85f73;
+            --weekend: #fdf2f8;
+            --success: #16a34a;
+            --shadow: 0 18px 36px rgba(17, 43, 60, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            background: linear-gradient(180deg, #f7f9fc 0%, #eaf1f8 100%);
+            color: var(--text);
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            padding: 20px 16px 40px;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 1600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.9fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        header {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: clamp(2rem, 3vw, 3.6rem);
+            line-height: 1.05;
+        }
+
+        header p {
+            margin: 12px auto 0;
+            max-width: 900px;
+            color: var(--muted);
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        .top-controls,
+        .info-panels {
+            display: grid;
+            gap: 18px;
+        }
+
+        .top-controls {
+            grid-template-columns: minmax(280px, 1fr) 1.3fr;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            padding: 22px;
+        }
+
+        .panel h2 {
+            margin: 0 0 14px;
+            font-size: 1.25rem;
+            color: var(--accent-strong);
+        }
+
+        .year-card {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .year-info {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .year-info div {
+            background: var(--surface-2);
+            border-radius: 16px;
+            padding: 14px 16px;
+            border: 1px solid rgba(27, 152, 224, 0.12);
+        }
+
+        .year-info strong {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--accent);
+            font-size: 0.95rem;
+        }
+
+        .year-info span {
+            font-size: 1.15rem;
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .controls input,
+        .controls button {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 1rem;
+        }
+
+        .controls input {
+            background: #ffffff;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .controls button {
+            min-width: 140px;
+            background: var(--accent);
+            color: #ffffff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .controls button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 16px 24px rgba(27, 152, 224, 0.2);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .month-card {
+            background: var(--surface-2);
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .month-card header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .month-card header h3 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .month-card header small {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .month-card table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .month-card th,
+        .month-card td {
+            width: 14.2857%;
+            text-align: center;
+            padding: 8px 4px;
+            font-size: 0.9rem;
+            border-radius: 12px;
+        }
+
+        .month-card th {
+            color: var(--accent);
+            font-weight: 600;
+            padding-bottom: 10px;
+        }
+
+        .month-card td {
+            min-height: 62px;
+            vertical-align: top;
+            position: relative;
+        }
+
+        .month-card td.empty {
+            background: transparent;
+        }
+
+        .month-card td.day {
+            background: var(--surface);
+            border: 1px solid transparent;
+            transition: border-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .month-card td.day:hover {
+            border-color: rgba(27, 152, 224, 0.18);
+            transform: translateY(-1px);
+        }
+
+        .month-card td.today {
+            border-color: var(--accent);
+            box-shadow: inset 0 0 0 1px rgba(27, 152, 224, 0.25);
+        }
+
+        .month-card td.weekend {
+            background: var(--weekend);
+        }
+
+        .month-card td.holiday {
+            color: var(--holiday);
+        }
+
+        .day-number {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .sub-label {
+            color: var(--muted);
+            font-size: 0.72rem;
+            line-height: 1.4;
+        }
+
+        .day-meta {
+            display: block;
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 0.7rem;
+            line-height: 1.35;
+        }
+
+        .summary-card .summary-grid,
+        .holiday-card ul,
+        .solar-card ul,
+        .event-card ul {
+            display: grid;
+            gap: 12px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .summary-item {
+            background: var(--surface-2);
+            border-radius: 16px;
+            padding: 16px;
+            border: 1px solid rgba(27, 152, 224, 0.12);
+        }
+
+        .summary-item strong {
+            display: block;
+            color: var(--accent);
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .summary-item span {
+            display: block;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .event-card form {
+            display: grid;
+            gap: 12px;
+        }
+
+        .event-card label {
+            display: grid;
+            gap: 6px;
+            font-size: 0.95rem;
+            color: var(--muted);
+        }
+
+        .event-card input,
+        .event-card textarea {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 1rem;
+            width: 100%;
+        }
+
+        .event-card button {
+            background: var(--accent);
+            border: none;
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .event-list li,
+        .holiday-list li,
+        .solar-list li {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95rem;
+        }
+
+        .event-list li span,
+        .holiday-list li span,
+        .solar-list li span {
+            font-weight: 700;
+            color: var(--accent-strong);
+            margin-right: 10px;
+        }
+
+        .print-card p {
+            margin: 0 0 14px;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .print-card button {
+            width: 100%;
+        }
+
+        @media (max-width: 1100px) {
+            .wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .calendar-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .top-controls {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                justify-content: stretch;
+            }
+
+            .controls button,
+            .controls input {
+                min-width: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <header>
+            <h1>年历专业版</h1>
+            <p>这是一个完整的年度日历页面，包含节假日高亮、节气参考、事件管理、年度统计和打印支持。</p>
+        </header>
+
+        <section class="panel year-card">
+            <div>
+                <h2>日历控制</h2>
+                <div class="controls">
+                    <button id="prevYear">← 上一年</button>
+                    <input id="yearInput" type="number" min="1900" max="9999" aria-label="年份输入" />
+                    <button id="nextYear">下一年 →</button>
+                    <button id="goButton">显示年份</button>
+                </div>
+            </div>
+            <div>
+                <h2>年度概览</h2>
+                <div class="year-info">
+                    <div>
+                        <strong>当前年份</strong>
+                        <span id="selectedYear">2026</span>
+                    </div>
+                    <div>
+                        <strong>是否闰年</strong>
+                        <span id="leapYearIndicator">是</span>
+                    </div>
+                    <div>
+                        <strong>年份天数</strong>
+                        <span id="daysInYear">365</span>
+                    </div>
+                    <div>
+                        <strong>今天</strong>
+                        <span id="currentDayLabel">6月4日</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="calendar-grid" id="calendarGrid"></div>
+
+        <aside class="info-panels">
+            <section class="panel summary-card">
+                <h2>年度统计</h2>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <strong>月份数量</strong>
+                        <span id="summaryMonths">12</span>
+                    </div>
+                    <div class="summary-item">
+                        <strong>近似周数</strong>
+                        <span id="summaryWeeks">52</span>
+                    </div>
+                    <div class="summary-item">
+                        <strong>星期五13号</strong>
+                        <span id="summaryFriday13">2</span>
+                    </div>
+                    <div class="summary-item">
+                        <strong>节日总数</strong>
+                        <span id="summaryHolidays">12</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel holiday-card">
+                <h2>阳历节日</h2>
+                <ul class="holiday-list" id="holidayList"></ul>
+            </section>
+
+            <section class="panel solar-card">
+                <h2>节气参考</h2>
+                <ul class="solar-list" id="solarTermList"></ul>
+            </section>
+
+            <section class="panel event-card">
+                <h2>事件管理</h2>
+                <form id="eventForm">
+                    <label>
+                        事件标题
+                        <input id="eventTitle" type="text" placeholder="例如：生日、会议、提醒..." required />
+                    </label>
+                    <label>
+                        日期
+                        <input id="eventDate" type="date" required />
+                    </label>
+                    <label>
+                        备注
+                        <textarea id="eventNotes" rows="3" placeholder="添加可选说明..."></textarea>
+                    </label>
+                    <button type="submit">保存事件</button>
+                </form>
+                <ul class="event-list" id="eventList"></ul>
+            </section>
+
+            <section class="panel print-card">
+                <h2>打印与分享</h2>
+                <p>按下按钮即可打开浏览器打印对话框，生成整年日历的打印版本。</p>
+                <button id="printButton">打印日历</button>
+            </section>
+        </aside>
+    </div>
+
+    <script>
+        const monthNames = ['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+        const weekdayNames = ['日','一','二','三','四','五','六'];
+
+        const solarHolidays = [
+            { date: '01-01', name: '元旦' },
+            { date: '02-14', name: '情人节' },
+            { date: '03-08', name: '妇女节' },
+            { date: '04-01', name: '愚人节' },
+            { date: '05-01', name: '劳动节' },
+            { date: '06-01', name: '儿童节' },
+            { date: '10-01', name: '国庆节' },
+            { date: '10-31', name: '万圣节' },
+            { date: '11-11', name: '双十一' },
+            { date: '12-25', name: '圣诞节' }
+        ];
+
+        const solarTerms = [
+            { name: '立春', date: '02-04' },
+            { name: '雨水', date: '02-19' },
+            { name: '惊蛰', date: '03-06' },
+            { name: '春分', date: '03-21' },
+            { name: '清明', date: '04-05' },
+            { name: '谷雨', date: '04-20' },
+            { name: '立夏', date: '05-06' },
+            { name: '小满', date: '05-21' },
+            { name: '芒种', date: '06-06' },
+            { name: '夏至', date: '06-21' },
+            { name: '小暑', date: '07-07' },
+            { name: '大暑', date: '07-22' },
+            { name: '立秋', date: '08-08' },
+            { name: '处暑', date: '08-23' },
+            { name: '白露', date: '09-08' },
+            { name: '秋分', date: '09-23' },
+            { name: '寒露', date: '10-08' },
+            { name: '霜降', date: '10-23' },
+            { name: '立冬', date: '11-07' },
+            { name: '小雪', date: '11-22' },
+            { name: '大雪', date: '12-07' },
+            { name: '冬至', date: '12-22' }
+        ];
+
+        const sampleEvents = [
+            { id: 1, title: '春节筹备', date: '2026-02-10', notes: '准备装饰和邀请函。' },
+            { id: 2, title: '团队回顾', date: '2026-03-14', notes: '审查第二季度预算。' },
+            { id: 3, title: '客户交付', date: '2026-04-22', notes: '交付最终成果包。' },
+            { id: 4, title: '年度体检', date: '2026-05-15', notes: '安排抽血与体检。' },
+            { id: 5, title: '中秋聚会', date: '2026-09-21', notes: '家庭团聚与赏月。' },
+            { id: 6, title: '年终总结', date: '2026-12-28', notes: '完成年度报告并归档。' }
+        ];
+
+        const calendarGrid = document.getElementById('calendarGrid');
+        const yearInput = document.getElementById('yearInput');
+        const selectedYearLabel = document.getElementById('selectedYear');
+        const leapYearIndicator = document.getElementById('leapYearIndicator');
+        const daysInYearLabel = document.getElementById('daysInYear');
+        const currentDayLabel = document.getElementById('currentDayLabel');
+        const summaryMonths = document.getElementById('summaryMonths');
+        const summaryWeeks = document.getElementById('summaryWeeks');
+        const summaryFriday13 = document.getElementById('summaryFriday13');
+        const summaryHolidays = document.getElementById('summaryHolidays');
+        const holidayList = document.getElementById('holidayList');
+        const solarTermList = document.getElementById('solarTermList');
+        const eventList = document.getElementById('eventList');
+        const eventForm = document.getElementById('eventForm');
+        const eventTitle = document.getElementById('eventTitle');
+        const eventDate = document.getElementById('eventDate');
+        const eventNotes = document.getElementById('eventNotes');
+        const printButton = document.getElementById('printButton');
+        const prevYearButton = document.getElementById('prevYear');
+        const nextYearButton = document.getElementById('nextYear');
+        const goButton = document.getElementById('goButton');
+
+        let currentYear = new Date().getFullYear();
+        let events = [...sampleEvents];
+
+        function isLeapYear(year) {
+            return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+        }
+
+        function getDaysInYear(year) {
+            return isLeapYear(year) ? 366 : 365;
+        }
+
+        function countFriday13(year) {
+            let count = 0;
+            for (let month = 0; month < 12; month++) {
+                if (new Date(year, month, 13).getDay() === 5) {
+                    count += 1;
+                }
+            }
+            return count;
+        }
+
+        function getSolarHolidayName(month, day) {
+            const key = `${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const holiday = solarHolidays.find(item => item.date === key);
+            return holiday ? holiday.name : null;
+        }
+
+        function getSolarTermName(month, day) {
+            const key = `${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const term = solarTerms.find(item => item.date === key);
+            return term ? term.name : null;
+        }
+
+        function formatMonthDay(year, month, day) {
+            return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        }
+
+        function buildMonthTable(year, month) {
+            const firstDayIndex = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = new Date();
+            const isCurrentYear = year === today.getFullYear();
+
+            let html = '<div class="month-card">';
+            html += `<header><h3>${monthNames[month]}</h3><small>${year}年</small></header>`;
+            html += '<table><thead><tr>' + weekdayNames.map(name => `<th>${name}</th>`).join('') + '</tr></thead><tbody>';
+
+            let cells = [];
+            for (let i = 0; i < firstDayIndex; i++) {
+                cells.push('<td class="empty"></td>');
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const currentDate = new Date(year, month, day);
+                const dateKey = formatMonthDay(year, month, day);
+                const isToday = isCurrentYear && month === today.getMonth() && day === today.getDate();
+                const holiday = getSolarHolidayName(month, day);
+                const term = getSolarTermName(month, day);
+                const classes = ['day'];
+                if (isToday) classes.push('today');
+                if (holiday) classes.push('holiday');
+                if (currentDate.getDay() === 0 || currentDate.getDay() === 6) classes.push('weekend');
+                if (events.some(event => event.date === dateKey)) classes.push('holiday');
+
+                let subLabel = holiday || term || '';
+                let title = subLabel ? ` title="${subLabel}"` : '';
+                cells.push(`<td class="${classes.join(' ')}"${title}><span class="day-number">${day}</span>${subLabel ? `<span class="day-meta">${subLabel}</span>` : ''}</td>`);
+            }
+
+            while (cells.length % 7 !== 0) {
+                cells.push('<td class="empty"></td>');
+            }
+
+            while (cells.length) {
+                html += '<tr>' + cells.splice(0, 7).join('') + '</tr>';
+            }
+
+            html += '</tbody></table></div>';
+            return html;
+        }
+
+        function refreshCalendar(year) {
+            selectedYearLabel.textContent = year;
+            leapYearIndicator.textContent = isLeapYear(year) ? '是' : '否';
+            daysInYearLabel.textContent = String(getDaysInYear(year));
+            summaryMonths.textContent = '12';
+            summaryWeeks.textContent = String(Math.ceil(getDaysInYear(year) / 7));
+            summaryFriday13.textContent = String(countFriday13(year));
+            summaryHolidays.textContent = String(solarHolidays.length);
+
+            const today = new Date();
+            currentDayLabel.textContent = `${weekdayNames[today.getDay()]}，${today.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}`;
+
+            calendarGrid.innerHTML = '';
+            for (let month = 0; month < 12; month++) {
+                calendarGrid.innerHTML += buildMonthTable(year, month);
+            }
+
+            populateHolidayList(year);
+            populateSolarTermList(year);
+            refreshEventList(year);
+        }
+
+        function populateHolidayList(year) {
+            holidayList.innerHTML = '';
+            solarHolidays.forEach(item => {
+                const listItem = document.createElement('li');
+                listItem.innerHTML = `<span>${item.name}</span>${year}-${item.date}`;
+                holidayList.appendChild(listItem);
+            });
+        }
+
+        function populateSolarTermList() {
+            solarTermList.innerHTML = '';
+            solarTerms.forEach(item => {
+                const listItem = document.createElement('li');
+                listItem.innerHTML = `<span>${item.name}</span>${item.date}`;
+                solarTermList.appendChild(listItem);
+            });
+        }
+
+        function refreshEventList(year) {
+            eventList.innerHTML = '';
+            const filtered = events.filter(event => event.date.startsWith(String(year)));
+            if (filtered.length === 0) {
+                const emptyItem = document.createElement('li');
+                emptyItem.textContent = '该年份暂无事件。';
+                eventList.appendChild(emptyItem);
+                return;
+            }
+            filtered.sort((a, b) => a.date.localeCompare(b.date));
+            filtered.forEach(event => {
+                const item = document.createElement('li');
+                item.innerHTML = `<span>${event.title}</span>${event.date}${event.notes ? ` — ${event.notes}` : ''}`;
+                eventList.appendChild(item);
+            });
+        }
+
+        function handleEventSubmit(event) {
+            event.preventDefault();
+            const title = eventTitle.value.trim();
+            const dateValue = eventDate.value;
+            const notes = eventNotes.value.trim();
+            if (!title || !dateValue) {
+                alert('请填写事件标题和日期。');
+                return;
+            }
+            const nextId = events.length > 0 ? Math.max(...events.map(item => item.id)) + 1 : 1;
+            events.push({ id: nextId, title, date: dateValue, notes });
+            eventTitle.value = '';
+            eventDate.value = '';
+            eventNotes.value = '';
+            refreshEventList(currentYear);
+            refreshCalendar(currentYear);
+        }
+
+        function setYear(newYear) {
+            const yearNumber = Number(newYear);
+            if (!Number.isInteger(yearNumber) || yearNumber < 1900 || yearNumber > 9999) {
+                alert('年份必须在 1900 到 9999 之间。');
+                return;
+            }
+            currentYear = yearNumber;
+            yearInput.value = currentYear;
+            refreshCalendar(currentYear);
+        }
+
+        function initPage() {
+            const now = new Date();
+            currentYear = now.getFullYear();
+            yearInput.value = currentYear;
+            refreshCalendar(currentYear);
+        }
+
+        prevYearButton.addEventListener('click', () => setYear(currentYear - 1));
+        nextYearButton.addEventListener('click', () => setYear(currentYear + 1));
+        goButton.addEventListener('click', () => setYear(yearInput.value));
+        yearInput.addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                setYear(yearInput.value);
+            }
+        });
+        eventForm.addEventListener('submit', handleEventSubmit);
+        printButton.addEventListener('click', () => window.print());
+
+        initPage();
+    </script>
+</body>
+</html>

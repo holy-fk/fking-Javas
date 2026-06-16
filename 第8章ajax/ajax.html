@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AJAX 示例</title>
+    <style>
+        body{ font-family:Segoe UI, Roboto, "Microsoft Yahei", Arial; background:#f6f8fb; color:#0f172a; padding:24px }
+        .card{ background:#fff; padding:18px; border-radius:10px; box-shadow:0 6px 18px rgba(15,23,42,0.08); max-width:820px }
+        h1{ margin:0 0 12px 0 }
+        pre{ background:#0b1220; color:#e6eef8; padding:12px; border-radius:8px; overflow:auto }
+        button{ margin-right:8px; padding:8px 12px; border-radius:8px; border:none; background:#2563eb; color:#fff; cursor:pointer }
+        .muted{ color:#64748b; font-size:13px }
+        #output{ margin-top:12px }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>AJAX Example</h1>
+        <p class="muted">AJAX (Asynchronous JavaScript And XML) refers to using JavaScript to exchange data with a server in the background and update parts of a webpage without reloading the entire page. JSON is commonly used instead of XML.</p>
+
+        <p>Demo: request data from <code>data.json</code> in the same folder and display the result. Note: many browsers block AJAX for local files (file://). Run a local server, for example:</p>
+        <pre>python -m http.server 8000
+    # then open in browser: http://localhost:8000/第8章ajax/ajax.html</pre>
+
+        <div style="margin-top:12px">
+            <button id="btnXhr">Use XMLHttpRequest (XHR)</button>
+            <button id="btnFetch">Use fetch()</button>
+            <button id="btnClear">Clear Output</button>
+        </div>
+
+        <div id="output"></div>
+
+        <h3>Sample response (data.json):</h3>
+        <pre id="sample">{
+  "message": "这是来自 data.json 的响应",
+  "time": "2026-06-02T00:00:00Z",
+  "items": [ { "id": 1, "name": "苹果" }, { "id": 2, "name": "香蕉" } ]
+}</pre>
+    </div>
+
+    <script>
+        const out = document.getElementById('output');
+        const btnXhr = document.getElementById('btnXhr');
+        const btnFetch = document.getElementById('btnFetch');
+        const btnClear = document.getElementById('btnClear');
+
+        function renderData(obj){
+            out.innerHTML = '';
+            const title = document.createElement('div');
+            title.textContent = obj.message || 'No message';
+            const t2 = document.createElement('div');
+            t2.className = 'muted';
+            t2.textContent = 'Time: ' + (obj.time || '—');
+            const list = document.createElement('ul');
+            (obj.items || []).forEach(it=>{
+                const li = document.createElement('li');
+                li.textContent = `${it.id} — ${it.name}`;
+                list.appendChild(li);
+            });
+            out.appendChild(title);
+            out.appendChild(t2);
+            out.appendChild(list);
+            const raw = document.createElement('pre'); raw.textContent = JSON.stringify(obj, null, 2);
+            out.appendChild(raw);
+        }
+
+        // XHR 示例
+        function loadWithXhr(){
+            out.textContent = 'Loading (XHR)...';
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', 'data.json', true);
+            xhr.onreadystatechange = function(){
+                if(xhr.readyState === 4){
+                    if(xhr.status === 200){
+                        try{
+                            const data = JSON.parse(xhr.responseText);
+                            renderData(data);
+                        }catch(e){ out.textContent = '解析响应失败: '+e.message }
+                    }else{
+                        out.textContent = `Request failed: status ${xhr.status}`;
+                    }
+                }
+            };
+            xhr.onerror = function(){ out.textContent = 'Network error (XHR)' };
+            xhr.send();
+        }
+
+        // fetch 示例（更现代）
+        async function loadWithFetch(){
+            out.textContent = 'Loading (fetch)...';
+            try{
+                const resp = await fetch('data.json', { cache: 'no-store' });
+                if(!resp.ok) throw new Error('HTTP '+resp.status);
+                const data = await resp.json();
+                renderData(data);
+            }catch(err){
+                out.textContent = 'Request failed: ' + err.message;
+            }
+        }
+
+        btnXhr.addEventListener('click', loadWithXhr);
+        btnFetch.addEventListener('click', loadWithFetch);
+        btnClear.addEventListener('click', ()=>{ out.textContent = ''; });
+    </script>
+</body>
+</html>

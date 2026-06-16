@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三级联动</title>
+    <script src="./city.js"></script>
+</head>
+<body>
+    <h1 align>选择</h1>
+    <select name="" id="p">
+        <option value="-1">请选择</option>
+    </select>
+    <select name="" id="c">
+        <option value="-1">请选择</option>
+    </select>
+    <select name="" id="p">
+        <option value="-1">请选择</option>
+    </select>
+    <script>
+        console.log(province)
+        let provEL=document.getElementById("p");
+        let cityEL=document.getElementById("c");
+        let distEL=document.getElementById("d");
+        // 初始化省份数据
+        for(index in province){
+            let option=document.createElement("option");
+            option.value=index;
+            option.label=province[index];
+            provEL.appendChild(option);
+        }
+        // 初始化城市选择框
+        provEL.onchange=function(e){
+            cityEl.ontion.length=1;
+            distEl.ontion.length=1;
+            for(index in city[provEL.value]){
+            let option=document.createElement("option");
+            option.value=index;
+            option.label=city[provEL.value][index];
+            cityEl.appendChild(option);
+            }
+        }
+        // 初始化选择边框
+        cityEL.onchange=function(e){
+            distEl.ontion.length=1;
+        }
+    </script>
+</body>
+</html>
